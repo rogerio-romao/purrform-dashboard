@@ -70,6 +70,7 @@ export const addTraderToCreditFormSchema = z.object({
     creditAmount: z
         .number()
         .min(1, 'Credit amount must be at least 1')
+        .max(30_000, 'Credit amount must be less than £30,000')
         .nullable(),
     invoiceEmail: z.string().email('Invalid email format').nullable(),
     isTier2: z.boolean().default(false),

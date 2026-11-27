@@ -350,6 +350,7 @@ export default function TraderCreditAddTrader({
                                                             />
                                                         </div>
                                                     </FormControl>
+                                                    <FormMessage />
                                                 </FormItem>
                                             )}
                                         />

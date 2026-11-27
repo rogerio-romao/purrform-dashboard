@@ -53,8 +53,8 @@ const ChangeCreditFormSchema = z.object({
         .min(0, {
             message: 'Credit limit must be a positive number',
         })
-        .max(20_000, {
-            message: 'Credit limit must be less than £20,000',
+        .max(30_000, {
+            message: 'Credit limit must be less than £30,000',
         }),
     invoiceEmail: z
         .union([z.string().email('Invalid email address'), z.literal('')])
