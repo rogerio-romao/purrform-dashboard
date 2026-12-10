@@ -1,5 +1,7 @@
 import { UseFormReturn } from 'react-hook-form';
 
+import type { COUPON_CATEGORIES } from './definitions';
+
 export interface TraceabilityIngredientsFeature {
     type: 'Feature';
     geometry: {
@@ -135,7 +137,12 @@ export interface CouponType {
     prefix: string;
     description?: string;
     details?: string;
+    /** true: counts only codes equal to the prefix (any case). false: counts every code starting with the prefix. */
+    exact_match: boolean;
+    category: CouponCategory;
 }
+
+export type CouponCategory = (typeof COUPON_CATEGORIES)[number];
 
 export type TransformedDataForCouponSemesterGraph = {
     month: string;
