@@ -18,8 +18,17 @@ import {
     ChartTooltipContent,
 } from '@/components/ui/chart';
 
-import type { CouponType, CouponTypeMonthBreakdown } from '@/app/lib/types';
-import { transformDataForCouponValueSemesterGraph } from '@/app/lib/utils';
+import CouponCategoryFilter from './coupon-category-filter';
+
+import type {
+    CouponCategory,
+    CouponType,
+    CouponTypeMonthBreakdown,
+} from '@/app/lib/types';
+import {
+    makeCouponCategoryFilter,
+    transformDataForCouponValueSemesterGraph,
+} from '@/app/lib/utils';
 
 // Add index signature to allow any string key
 const chartConfig: ChartConfig & {
@@ -81,6 +90,20 @@ export default function CouponTypes6MonthBreakdownChartByValue({
     couponTypes,
 }: CouponTypes6MonthBreakdownChartProps) {
     const [focusedKey, setFocusedKey] = useState<string | null>(null);
+    const [selectedCategory, setSelectedCategory] =
+        useState<CouponCategory | null>(null);
+
+    const isInSelectedCategory = makeCouponCategoryFilter(
+        couponTypes,
+        selectedCategory
+    );
+
+    const handleCategoryChange = (category: CouponCategory | null) => {
+        setSelectedCategory(category);
+        // Drop the focus if the focused coupon type is no longer shown
+        const isShown = makeCouponCategoryFilter(couponTypes, category);
+        setFocusedKey((prev) => (prev && !isShown(prev) ? null : prev));
+    };
 
     const handleLegendClick = (dataKey: string) => {
         setFocusedKey((prev) => (prev === dataKey ? null : dataKey));
@@ -97,7 +120,7 @@ export default function CouponTypes6MonthBreakdownChartByValue({
     }
 
     const transformedData = transformDataForCouponValueSemesterGraph(
-        chartData,
+        chartData.filter((d) => isInSelectedCategory(d.coupon_prefix)),
         last6Months
     );
 
@@ -130,6 +153,13 @@ export default function CouponTypes6MonthBreakdownChartByValue({
             return acc;
         },
         {} as Record<string, number>
+    );
+
+    const visibleLineKeys = Object.keys(dynamicChartConfig).filter(
+        isInSelectedCategory
+    );
+    const visibleCouponTypes = couponTypes.filter((type) =>
+        isInSelectedCategory(type.prefix)
     );
 
     // grab the top 3 from accumulatedValuesByCouponPrefix
@@ -206,7 +236,7 @@ export default function CouponTypes6MonthBreakdownChartByValue({
                             )}
                         />
 
-                        {Object.keys(dynamicChartConfig).map((key) => {
+                        {visibleLineKeys.map((key) => {
                             const isFocused = focusedKey === key;
                             const isDimmed =
                                 focusedKey !== null && !isFocused;
@@ -240,10 +270,16 @@ export default function CouponTypes6MonthBreakdownChartByValue({
                 </ChartContainer>
             </CardContent>
             <CardFooter className='flex-col items-start gap-2 text-sm'>
-                <div className='leading-none font-medium'>Legend</div>
+                <div className='leading-none font-medium'>Categories</div>
+                <CouponCategoryFilter
+                    couponTypes={couponTypes}
+                    selected={selectedCategory}
+                    onChange={handleCategoryChange}
+                />
+                <div className='leading-none font-medium mt-3'>Legend</div>
                 <div className='text-muted-foreground leading-none text-xs'>
                     <div className='flex flex-wrap gap-2'>
-                        {couponTypes.map((type) => (
+                        {visibleCouponTypes.map((type) => (
                             <div
                                 key={type.id}
                                 className='border rounded-sm p-1 cursor-pointer select-none'

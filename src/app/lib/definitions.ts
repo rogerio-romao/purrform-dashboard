@@ -5,6 +5,17 @@ const PASSWORD = process.env.PASSWORD;
 
 export const BACKEND_BASE_URL = 'https://purrform-apps-027e.onrender.com';
 
+// Must match the values of the `coupon_category` enum in Supabase.
+export const COUPON_CATEGORIES = [
+    'Flows',
+    'Vip',
+    'Free Shipping',
+    'Gift',
+    'Referral',
+    'Seasonal',
+    'Miscellaneous',
+] as const;
+
 export const BOOKKEEPER_EMAILS = [
     'wendy@carterbookkeepingservices.co.uk',
     'george@carterbookkeepingservices.co.uk',

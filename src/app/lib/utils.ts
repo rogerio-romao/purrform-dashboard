@@ -2,7 +2,10 @@ import { type ClassValue, clsx } from 'clsx';
 import { twMerge } from 'tailwind-merge';
 import { date, z } from 'zod';
 
+import { COUPON_CATEGORIES } from '@/app/lib/definitions';
 import type {
+    CouponCategory,
+    CouponType,
     CouponTypeMonthBreakdown,
     CsvDataStats,
     TransformedDataForCouponSemesterGraph,
@@ -97,6 +100,10 @@ export const createCouponTypeFormSchema = z.object({
         .min(1, 'Prefix must be at least 1 character'),
     description: z.string().optional(),
     details: z.string().optional(),
+    exactMatch: z.boolean().default(false),
+    category: z.enum(COUPON_CATEGORIES, {
+        required_error: 'Category is required',
+    }),
 });
 
 export const updateVideoFormSchema = z.object({
@@ -156,6 +163,21 @@ export function generateLast6MonthStrings(
     }
 
     return result;
+}
+
+// Returns a predicate telling whether a stats coupon_prefix belongs to the
+// selected category. No category selected (null) means everything is shown.
+// Prefixes that match no coupon type (e.g. OTHER) count as Miscellaneous.
+export function makeCouponCategoryFilter(
+    couponTypes: CouponType[],
+    selectedCategory: CouponCategory | null
+): (prefix: string) => boolean {
+    const categoryByPrefix = new Map(
+        couponTypes.map((type) => [type.prefix, type.category])
+    );
+    return (prefix) =>
+        selectedCategory === null ||
+        (categoryByPrefix.get(prefix) ?? 'Miscellaneous') === selectedCategory;
 }
 
 // Transform the data to group by month and pivot coupon_prefix values

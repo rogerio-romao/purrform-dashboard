@@ -30,6 +30,7 @@ import {
 import {
     Form,
     FormControl,
+    FormDescription,
     FormField,
     FormItem,
     FormLabel,
@@ -37,10 +38,18 @@ import {
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from '@/components/ui/select';
+import { Switch } from '@/components/ui/switch';
 import { Textarea } from '@/components/ui/textarea';
 
 import createCouponType from '@/app/actions/createCouponType';
-import { BACKEND_BASE_URL } from '@/app/lib/definitions';
+import { BACKEND_BASE_URL, COUPON_CATEGORIES } from '@/app/lib/definitions';
 import { createCouponTypeFormSchema } from '@/app/lib/utils';
 
 import type { CouponType } from '@/app/lib/types';
@@ -82,6 +91,8 @@ export default function CouponCodeTypes() {
             prefix: '',
             description: '',
             details: '',
+            exactMatch: false,
+            category: undefined,
         },
     });
 
@@ -106,7 +117,15 @@ export default function CouponCodeTypes() {
                 return;
             }
 
-            setCouponTypes((prev) => [...prev, response]);
+            setCouponTypes((prev) => [
+                ...prev,
+                {
+                    ...response,
+                    exact_match:
+                        response.exact_match ?? validated.data.exactMatch,
+                    category: response.category ?? validated.data.category,
+                },
+            ]);
             form.reset();
             toast({
                 variant: 'default',
@@ -146,7 +165,7 @@ export default function CouponCodeTypes() {
                             </CardDescription>
                         </CardContent>
                         <CardFooter>
-                            Prefix:{' '}
+                            {coupon.exact_match ? 'Code:' : 'Prefix:'}{' '}
                             <span className='font-semibold ml-1 text-lg text-green-600'>
                                 {coupon.prefix}
                             </span>
@@ -221,6 +240,75 @@ export default function CouponCodeTypes() {
                                                         {...field}
                                                     />
                                                 </FormControl>
+                                                <FormMessage />
+                                            </FormItem>
+                                        )}
+                                    />
+                                    <FormField
+                                        control={form.control}
+                                        name='exactMatch'
+                                        render={({ field }) => (
+                                            <FormItem className='flex flex-row items-center justify-between gap-4 rounded-lg border p-3 shadow-sm'>
+                                                <div className='space-y-0.5'>
+                                                    <FormLabel>
+                                                        Exact match (whole code
+                                                        only)
+                                                    </FormLabel>
+                                                    <FormDescription>
+                                                        On: only this exact code
+                                                        counts (e.g. VIPXMAS,
+                                                        not VIPXMAS26). Off:
+                                                        every code starting with
+                                                        the prefix counts (e.g.
+                                                        RAW counts RAW27).
+                                                    </FormDescription>
+                                                </div>
+                                                <FormControl>
+                                                    <Switch
+                                                        checked={field.value}
+                                                        onCheckedChange={
+                                                            field.onChange
+                                                        }
+                                                    />
+                                                </FormControl>
+                                            </FormItem>
+                                        )}
+                                    />
+                                    <FormField
+                                        control={form.control}
+                                        name='category'
+                                        render={({ field }) => (
+                                            <FormItem>
+                                                <FormLabel>Category</FormLabel>
+                                                <Select
+                                                    onValueChange={
+                                                        field.onChange
+                                                    }
+                                                    // '' shows the placeholder again after form.reset()
+                                                    value={field.value ?? ''}
+                                                >
+                                                    <FormControl>
+                                                        <SelectTrigger>
+                                                            <SelectValue placeholder='Pick a category' />
+                                                        </SelectTrigger>
+                                                    </FormControl>
+                                                    <SelectContent>
+                                                        {COUPON_CATEGORIES.map(
+                                                            (category) => (
+                                                                <SelectItem
+                                                                    key={
+                                                                        category
+                                                                    }
+                                                                    value={
+                                                                        category
+                                                                    }
+                                                                >
+                                                                    {category}
+                                                                </SelectItem>
+                                                            )
+                                                        )}
+                                                    </SelectContent>
+                                                </Select>
                                                 <FormMessage />
                                             </FormItem>
                                         )}
